@@ -407,18 +407,16 @@ window.HL_DEMO = {
       if (p && p.bot && p.shotTurn !== r.turn) { p.shotTurn = r.turn;
         setTimeout(() => { E.act(r, { pid: p.id, type: 'photo', data: avatar(p.name, Math.random() * 360 | 0) }); bots(r); }, 2500); } }
   }
+  function fill(r) { // isi sisa slot dengan teman dummy
+    for (const [n, pl, c] of FRIENDS) { if (r.people.length >= r.max) break;
+      const j = E.join(r, { name: n }); const p = r.people.find(x => x.id === j.pid); Object.assign(p, { place: pl, country: c, bot: true }); }
+  }
   function handle(parts, method, b, q) {
-    if (method === 'POST' && parts.length === 2) { const { room, pid } = E.createRoom(b); rooms[room.code] = room; return out(200, { code: room.code, pid }); }
+    if (method === 'POST' && parts.length === 2) { const { room, pid } = E.createRoom(b); rooms[room.code] = room; fill(room); return out(200, { code: room.code, pid }); }
     const r = rooms[(parts[2] || '').toUpperCase()];
     if (!r) return out(404, { error: 'Room tidak ditemukan (mode demo: room hilang kalau halaman di-refresh)' });
     if (method === 'GET') return out(200, +q.get('since') === r.rev ? { unchanged: true } : E.pub(r, true));
     if (parts[3] === 'join') return reply(E.join(r, b));
-    if (b.type === 'demo_fill') {
-      if (r.phase !== 'lobby') return out(400, { error: 'Hanya bisa di waiting room' });
-      for (const [n, pl, c] of FRIENDS) { if (r.people.length >= r.max) break; if (r.people.some(p => p.name === n)) continue;
-        const j = E.join(r, { name: n }); const p = r.people.find(x => x.id === j.pid); Object.assign(p, { place: pl, country: c, bot: true }); }
-      r.rev++; return out(200, { ok: true });
-    }
     const res = E.act(r, b); bots(r); return reply(res);
   }
   const real = window.fetch;
@@ -430,9 +428,12 @@ window.HL_DEMO = {
   window.addEventListener('DOMContentLoaded', () => {
     const bar = document.createElement('div');
     bar.style.cssText = 'background:#1d1b2f;color:#fff;padding:8px 14px;font:600 13px system-ui;text-align:center';
-    bar.innerHTML = 'MODE DEMO — jalan di browsermu, tanpa server. Kamera dimatikan: pakai <b>Upload</b>. <button id="fillBtn" style="margin-left:8px;border:0;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">+ Isi teman dummy</button>';
+    bar.innerHTML = 'MODE DEMO — teman dummy otomatis ikut (vote &amp; foto sendiri). Kamu tinggal klik lanjut terus.';
     document.body.prepend(bar);
-    bar.querySelector('#fillBtn').onclick = () => { if (typeof me !== 'undefined' && me && me.code) act({ type: 'demo_fill' }); else toast('Buat room dulu (Pesan tiket)'); };
+    const row = document.querySelector('#snapBtn').parentElement, d = document.createElement('button');
+    d.className = 'btn alt'; d.textContent = '🎭 Foto dummy'; d.onclick = () => {
+      const name = S.people.find(p => p.id === me.pid).name; act({ type: 'photo', data: avatar(name, 200) }); };
+    row.appendChild(d);
   });
 })();
 </script>
