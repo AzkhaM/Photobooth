@@ -20,7 +20,7 @@ window.HL_DEMO = {
     x.fillStyle = '#fff'; x.font = '900 60px system-ui'; x.textAlign = 'center'; x.fillText(name[0].toUpperCase(), 240, 272);
     return c.toDataURL('image/jpeg', .8);
   }
-  const FRIENDS = [['Dina', 'Amsterdam', '🇳🇱'], ['Bayu', 'Tokyo', '🇯🇵'], ['Sari', 'Kantor Sudirman', '🇮🇩'], ['Joko', 'Sydney', '🇦🇺'], ['Lia', 'Singapore', '🇸🇬'], ['Tono', 'Berlin', '🇩🇪'], ['Maya', 'Seoul', '🇰🇷'], ['Eko', 'Dubai', '🇦🇪'], ['Nina', 'Paris', '🇫🇷']];
+  const FRIENDS = [['Dina', 'Amsterdam'], ['Bayu', '35.68°N, 139.69°E'], ['Sari', 'Kantor Sudirman'], ['Joko', ''], ['Lia', 'Singapore'], ['Tono', 'Berlin'], ['Maya', '37.56°N, 126.97°E'], ['Eko', 'Dubai'], ['Nina', '']];
 
   // teman dummy: ikut vote dan foto otomatis saat gilirannya
   function bots(r) {
@@ -32,8 +32,8 @@ window.HL_DEMO = {
         setTimeout(() => { E.act(r, { pid: p.id, type: 'photo', data: avatar(p.name, Math.random() * 360 | 0) }); bots(r); }, 2500); } }
   }
   function fill(r) { // isi sisa slot dengan teman dummy
-    for (const [n, pl, c] of FRIENDS) { if (r.people.length >= r.max) break;
-      const j = E.join(r, { name: n }); const p = r.people.find(x => x.id === j.pid); Object.assign(p, { place: pl, country: c, bot: true }); }
+    for (const [n, pl] of FRIENDS) { if (r.people.length >= r.max) break;
+      const j = E.join(r, { name: n }); const p = r.people.find(x => x.id === j.pid); Object.assign(p, { place: pl, bot: true }); }
   }
   function handle(parts, method, b, q) {
     if (method === 'POST' && parts.length === 2) { const { room, pid } = E.createRoom(b); rooms[room.code] = room; fill(room); return out(200, { code: room.code, pid }); }

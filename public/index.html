@@ -4,25 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HOWS LIFE? — photobooth online ramai-ramai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splashInner">
+    <div class="logoBig"><span>H</span><span>O</span><span>W</span><span>S</span><br><span>L</span><span>I</span><span>F</span><span>E</span><span class="q">?</span></div>
+    <div class="miniPrinter">
+      <div class="miniSlot"></div>
+      <div class="miniClip"><div class="miniStrip"><i>😎</i><i>🥳</i><i>😴</i><i>🫶</i></div></div>
+    </div>
+    <p class="hand">how's your life, bro?</p>
+    <button id="splashGo" class="btn">Mulai ✨</button>
+  </div>
+</div>
+
 <header class="top"><span class="logo">HOWS LIFE<span>?</span></span><span id="roomTag" class="tag hidden"></span></header>
 <div id="toast" class="toast hidden"></div>
 
 <!-- HOME -->
 <main id="s-home" class="screen">
   <section class="hero">
+    <div class="heroStrip" aria-hidden="true"><i>😎</i><i>🥳</i><i>🫠</i></div>
     <h1>Bro, <em>how's life?</em></h1>
-    <p>Photobooth online untuk <b>2–10 orang</b>. Foto bergiliran dari tempat masing-masing — kantor, kampus, beda negara — digabung jadi satu strip, lalu diedit bareng.</p>
+    <p>Photobooth online untuk <b>2–10 orang</b>. Foto bergiliran dari kantor, kampus, atau beda negara — dicetak jadi satu strip, lalu diedit bareng.</p>
   </section>
   <div class="cards">
-    <div id="orderCard" class="card center">
+    <div id="orderCard" class="card center tape">
       <h2>🎟️ Jadi admin</h2>
-      <p>Pesan tiket, undang teman, dan atur sesinya.</p>
+      <p>Pesan tiket, undang teman, atur sesinya.</p>
       <button id="startOrder" class="btn">Pesan tiket →</button>
     </div>
-    <form id="joinForm" class="card">
+    <form id="joinForm" class="card tape">
       <h2 id="joinTitle">🙋 Gabung teman</h2>
       <label>Kode room<input name="code" required maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"></label>
       <label>Nama kamu<input name="name" required maxlength="20" placeholder="mis. Dina"></label>
@@ -33,10 +50,10 @@
 
 <!-- ORDER WIZARD -->
 <main id="s-order" class="screen hidden">
-  <ol class="steps" id="steps"><li>Data</li><li>Pembayaran</li><li>Syarat</li><li>Undang</li></ol>
+  <ol class="steps" id="steps"><li>Data</li><li>Bayar</li><li>Syarat</li><li>Undang</li></ol>
   <div class="card narrow">
     <form id="o1">
-      <h2>1. Isi data pesanan</h2>
+      <h2>Isi data pesanan</h2>
       <label>Nama kamu (admin)<input name="name" required maxlength="20" placeholder="mis. Rama"></label>
       <label>Judul booth<input name="title" maxlength="40" value="HOWS LIFE?"></label>
       <label>Jumlah peserta (termasuk kamu): <b id="maxVal">4</b><input type="range" name="max" min="2" max="10" value="4"></label>
@@ -45,16 +62,16 @@
         <label class="radio"><input type="radio" name="editMode" value="collab" checked> 👯 Edit ramai-ramai</label>
         <label class="radio"><input type="radio" name="editMode" value="solo"> 🧑‍🎨 Admin saja yang edit</label>
       </fieldset>
-      <button class="btn">Lanjut ke pembayaran →</button>
+      <button class="btn block">Lanjut ke pembayaran →</button>
     </form>
     <div id="o2" class="hidden">
-      <h2>2. Pembayaran</h2>
+      <h2>Pembayaran</h2>
       <div class="summary" id="summary"></div>
       <div class="soon">💳 Pembayaran <b>coming soon</b><br><small>Selama masa beta, tiket gratis.</small></div>
       <div class="row"><button class="btn ghost" data-back="o1">← Kembali</button><button class="btn" id="payNext">Lanjut →</button></div>
     </div>
     <div id="o3" class="hidden">
-      <h2>3. Syarat &amp; ketentuan</h2>
+      <h2>Syarat &amp; ketentuan</h2>
       <ul class="terms">
         <li>Foto kamu dan peserta lain akan terlihat oleh <b>semua orang di room</b> ini.</li>
         <li>Hasil akhir bisa diunduh oleh semua peserta; kamu bertanggung jawab atas isi teks &amp; stiker yang ditambahkan.</li>
@@ -65,8 +82,8 @@
       <div class="row"><button class="btn ghost" data-back="o2">← Kembali</button><button class="btn" id="createBtn" disabled>Setuju &amp; buat room</button></div>
     </div>
     <div id="o4" class="hidden">
-      <h2>4. Kirim link ke teman 🎉</h2>
-      <p>Room <b id="o4code"></b> sudah jadi. Bagikan link ini ke peserta lainnya:</p>
+      <h2>Kirim link ke teman 🎉</h2>
+      <p>Room <b id="o4code"></b> sudah jadi. Bagikan link ini:</p>
       <div class="row"><input id="o4link" readonly><button class="btn ghost" id="o4copy">Salin</button></div>
       <a id="o4wa" class="btn alt block" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
       <button class="btn block" id="o4go">Masuk waiting room →</button>
@@ -80,8 +97,9 @@
     <section class="card">
       <h2>⏳ Waiting room <span id="waitCount" class="tag"></span></h2>
       <div id="people" class="people"></div>
-      <h3>Info kamu di foto</h3>
-      <div class="row"><input id="myPlace" maxlength="24" placeholder="Lokasi (mis. Kantor Sudirman)"><select id="myCountry"></select></div>
+      <h3>Lokasimu <small class="opt">(opsional)</small></h3>
+      <input id="myPlace" maxlength="28" placeholder="Kantor Sudirman · atau koordinat −6.2, 106.8">
+      <p class="hint">Kosong? Di strip akan tertulis <b>“kepo”</b> 🤭</p>
     </section>
     <section class="card">
       <h3>Undang teman</h3>
@@ -89,41 +107,46 @@
       <div id="adminBox">
         <h3>Pengaturan admin</h3>
         <label>Edit oleh<select id="modeSel"><option value="collab">Ramai-ramai</option><option value="solo">Admin saja</option></select></label>
-        <button id="toVoteBtn" class="btn">Semua sudah masuk → voting tema</button>
-        <p class="hint">Minimal 2 orang. Peserta tidak bisa join setelah dimulai.</p>
+        <button id="toVoteBtn" class="btn block">Semua sudah masuk → pilih desain strip</button>
+        <p class="hint">Minimal 2 orang. Setelah dimulai tidak ada yang bisa join.</p>
       </div>
-      <p id="waitAdmin" class="hint">Menunggu admin memulai voting tema strip…</p>
+      <p id="waitAdmin" class="hint">Menunggu admin memulai…</p>
     </section>
   </div>
 </main>
 
-<!-- VOTE -->
-<main id="s-vote" class="screen hidden">
-  <div class="card">
-    <h2>🗳️ Pilih tema strip foto</h2>
+<!-- VOTE (swipe) -->
+<main id="s-vote" class="screen wide hidden">
+  <div class="voteHead">
+    <h2>Geser &amp; pilih desain strip 💌</h2>
     <p class="hint" id="voteHint"></p>
-    <div id="themeGrid" class="themeGrid"></div>
-    <button id="closeVote" class="btn">Tutup voting &amp; putar roda →</button>
   </div>
+  <div class="carouselWrap">
+    <button class="arrow l" id="carL" aria-label="Sebelumnya">‹</button>
+    <div class="carousel" id="carousel"></div>
+    <button class="arrow r" id="carR" aria-label="Berikutnya">›</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="center"><button id="closeVote" class="btn">Tutup voting &amp; putar roda →</button></div>
 </main>
 
 <!-- SPIN -->
 <main id="s-spin" class="screen hidden">
   <div class="card center">
     <h2>🎡 Siapa yang foto duluan?</h2>
-    <p>Tema terpilih: <b id="themeWon"></b></p>
+    <p>Desain terpilih: <b id="themeWon"></b></p>
     <div class="wheelWrap"><div class="pointer">▼</div><canvas id="wheel" width="380" height="380"></canvas></div>
     <ol id="orderList" class="orderList hidden"></ol>
-    <button id="spinBtn" class="btn">Putar roda!</button>
-    <button id="startShoot" class="btn hidden">Mulai sesi foto →</button>
+    <div><button id="spinBtn" class="btn">Putar roda!</button>
+    <button id="startShoot" class="btn hidden">Mulai sesi foto →</button></div>
     <p id="spinWait" class="hint"></p>
   </div>
 </main>
 
 <!-- SHOOT -->
-<main id="s-shoot" class="screen hidden">
+<main id="s-shoot" class="screen wide hidden">
   <div class="split edit">
-    <section class="card"><div class="canvasWrap stageSlot"></div></section>
+    <section class="card"><div class="printer"><div class="slot"></div><div class="paperClip"><div class="stageSlot"></div></div></div></section>
     <aside class="card">
       <div id="turnBanner" class="turnBanner"></div>
       <div id="myTurn" class="hidden">
@@ -150,7 +173,7 @@
 </main>
 
 <!-- EDIT -->
-<main id="s-edit" class="screen hidden">
+<main id="s-edit" class="screen wide hidden">
   <div class="split edit">
     <section class="card"><div class="canvasWrap stageSlot"></div></section>
     <aside class="card tools">
@@ -158,7 +181,7 @@
       <div id="toolsBody">
         <h3>Teks</h3>
         <div class="row"><input id="txtIn" maxlength="60" placeholder="mis. Hari Senin lagi…"><input type="color" id="txtColor" value="#ffffff"></div>
-        <button id="addTxt" class="btn">+ Tambah teks</button>
+        <button id="addTxt" class="btn block">+ Tambah teks</button>
         <h3>Stiker</h3>
         <div id="stickers" class="stickers"></div>
         <div id="selBox" class="selBox hidden">
@@ -168,7 +191,7 @@
           <button id="delBtn" class="btn ghost">🗑 Hapus</button>
         </div>
       </div>
-      <div class="row end"><button id="finishBtn" class="btn">Selesai, lihat hasil →</button></div>
+      <div class="row end"><button id="finishBtn" class="btn">Cetak strip! 🖨️</button></div>
     </aside>
   </div>
 </main>
@@ -176,8 +199,8 @@
 <!-- RESULT -->
 <main id="s-result" class="screen hidden">
   <div class="card center">
-    <h2>🎉 Hasil akhir</h2>
-    <div class="canvasWrap stageSlot"></div>
+    <h2 id="resTitle">🖨️ Sedang mencetak…</h2>
+    <div class="printer"><div class="slot"></div><div class="paperClip"><div class="stageSlot"></div></div></div>
     <div class="row" style="justify-content:center">
       <button id="dlBtn" class="btn">⬇ Unduh PNG</button>
       <button id="backEdit" class="btn ghost">← Edit lagi (admin)</button>
