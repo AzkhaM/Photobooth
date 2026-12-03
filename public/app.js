@@ -12,7 +12,8 @@ const COMMON = ['❤️', '😂', '🔥', '🎉', '👍', '🥹', '😎', '💀'
 const COUNTRIES = [['', '— Negara —'], ['🇮🇩', '🇮🇩 Indonesia'], ['🇸🇬', '🇸🇬 Singapura'], ['🇲🇾', '🇲🇾 Malaysia'], ['🇯🇵', '🇯🇵 Jepang'], ['🇰🇷', '🇰🇷 Korea'], ['🇦🇺', '🇦🇺 Australia'], ['🇳🇿', '🇳🇿 Selandia Baru'], ['🇳🇱', '🇳🇱 Belanda'], ['🇩🇪', '🇩🇪 Jerman'], ['🇬🇧', '🇬🇧 Inggris'], ['🇫🇷', '🇫🇷 Prancis'], ['🇺🇸', '🇺🇸 Amerika'], ['🇨🇦', '🇨🇦 Kanada'], ['🇦🇪', '🇦🇪 UEA'], ['🇸🇦', '🇸🇦 Saudi'], ['🇨🇳', '🇨🇳 Tiongkok'], ['🇹🇭', '🇹🇭 Thailand'], ['🇮🇳', '🇮🇳 India'], ['🇧🇷', '🇧🇷 Brasil']];
 
 let S = null;            // server state
-let me = JSON.parse(localStorage.getItem('hl_session') || 'null'); // {code,pid}
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+let me = JSON.parse(LS.get('hl_session') || 'null'); // {code,pid}
 let items = [];          // local copy of items (optimistic)
 let imgs = {};           // pid -> {v, img}
 let stream = null, pendingShot = null, selected = null, drag = null, boxes = [];
@@ -48,7 +49,7 @@ const urlCode = new URLSearchParams(location.search).get('room');
 if (urlCode) $('#joinForm [name=code]').value = urlCode.toUpperCase();
 
 function enter() {
-  localStorage.setItem('hl_session', JSON.stringify(me));
+  LS.set('hl_session', JSON.stringify(me));
   history.replaceState(null, '', '?room=' + me.code);
   $('#roomTag').textContent = 'Room ' + me.code; $('#roomTag').classList.remove('hidden');
   $('#inviteLink').value = location.origin + '/?room=' + me.code;
@@ -61,7 +62,7 @@ async function poll() {
   if (!me) return;
   try {
     const r = await fetch(`/api/rooms/${me.code}?since=${S ? S.rev : 0}`);
-    if (r.status === 404) { localStorage.removeItem('hl_session'); me = null; S = null; show('#s-home'); toast('Room tidak ditemukan'); return; }
+    if (r.status === 404) { LS.del('hl_session'); me = null; S = null; show('#s-home'); toast('Room tidak ditemukan'); return; }
     const j = await r.json();
     if (!j.unchanged && !drag) { S = j; items = S.items.map(i => ({ ...i })); render(); }
   } catch { /* offline: coba lagi */ }
@@ -77,7 +78,7 @@ function render() {
 function renderLobby() {
   $('#count2').textContent = `${S.people.length}/${S.max}`;
   $('#people').innerHTML = S.people.map(p => `<div class="person ${p.id === me.pid ? 'me' : ''}">
-    <div class="ph" style="${p.photoV ? `background-image:url(/api/rooms/${S.code}/photo/${p.id}?v=${p.photoV})` : ''}">${p.photoV ? '' : 'belum foto'}</div>
+    <div class="ph" style="${p.photoV ? `background-image:url(${photoSrc(p)})` : ''}">${p.photoV ? '' : 'belum foto'}</div>
     ${esc(p.name)}${p.id === S.admin ? ' 👑' : ''}<small>${esc((p.country || '') + ' ' + (p.place || ''))}</small></div>`).join('');
   $('#adminBox').classList.toggle('hidden', !isAdmin());
   $('#waitAdmin').classList.toggle('hidden', isAdmin());
@@ -86,6 +87,7 @@ function renderLobby() {
   if (mine && document.activeElement !== $('#myPlace') && !$('#myPlace').value) { $('#myPlace').value = mine.place; $('#myCountry').value = mine.country; }
   if (S.theme === 'world' && !$('#myCountry').value) $('#myCountry').classList.add('need'); 
 }
+const photoSrc = p => p.photoUrl || `/api/rooms/${S.code}/photo/${p.id}?v=${p.photoV}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 async function startCam() {
@@ -147,7 +149,7 @@ function layout(n) {
 }
 function getImg(p) {
   const c = imgs[p.id]; if (c && c.v === p.photoV) return c.img.complete ? c.img : null;
-  const img = new Image(); img.onload = () => draw(); img.src = `/api/rooms/${S.code}/photo/${p.id}?v=${p.photoV}`; imgs[p.id] = { v: p.photoV, img }; return null;
+  const img = new Image(); img.onload = () => draw(); img.src = photoSrc(p); imgs[p.id] = { v: p.photoV, img }; return null;
 }
 function rr(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
 function draw() {
@@ -261,6 +263,7 @@ stage.onpointermove = e => {
 stage.onpointerup = () => { if (drag) { pushItem(drag.it); drag = null; } };
 
 $('#dlBtn').onclick = () => {
+  if (window.HL_DEMO) { draw.exporting = true; draw(); window.HL_DEMO.showImage(stage.toDataURL('image/png')); draw.exporting = false; draw(); return; }
   draw.exporting = true; draw(); const a = document.createElement('a');
   a.href = stage.toDataURL('image/png'); a.download = `hows-life-${S.code}.png`; a.click();
   draw.exporting = false; draw();
