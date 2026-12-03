@@ -1,0 +1,8 @@
+{
+  "name": "hows-life",
+  "version": "0.1.0",
+  "description": "HOWS LIFE? - photobooth online untuk 2-10 orang, tema bebas, edit sendiri atau ramai-ramai.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
